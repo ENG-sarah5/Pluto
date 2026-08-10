@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="sarah Fallaha">
+    <title>Arabic-Pluto</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" media="screen" href="page home.css" />
+    <script src="Arabic-Pluto.js"></script>
+</head>
+<body>
+    <header>
+        <div class="header-grid">
+            <div class="flex gap-2" id="header-tools-left">
+                <button class="tool-btn" id="theme-trigger" onclick="toggleTheme()" title="تبديل الوضع">
+                    <i class="fas fa-moon" id="theme-icon"></i>
+                </button>
+                <div class="relative">
+                    <button class="tool-btn" id="translate-trigger" onclick="toggleMenu()" title="اللغة">
+                        <i class="fas fa-globe"></i>
+                    </button>
+                    <div id="translate-menu">
+                        <div class="p-2 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 rounded-lg cursor-pointer text-sm flex items-center gap-3" id="lang-ar-option" onclick="changeLang('ar')">
+                            <span class="text-lg">Ar</span> العربية
+                        </div>
+                        <div class="p-2 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 rounded-lg cursor-pointer text-sm flex items-center gap-3" id="lang-en-option" onclick="changeLang('en')">
+                            <span class="text-lg">🇺🇸</span> English
+                        </div>
+                        <div class="p-2 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 rounded-lg cursor-pointer text-sm flex items-center gap-3" id="lang-fr-option" onclick="changeLang('fr')">
+                            <span class="text-lg">🇫🇷</span> Français
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <nav class="flex gap-1">
+                <button class="nav-btn btn-home" onclick="showPage('home')">
+                    <i class="fas fa-house-user"></i> <span data-key="home">الرئيسية</span>
+                </button>
+                <button class="nav-btn btn-tutorial" onclick="showPage('tutorial')">
+                    <i class="fas fa-graduation-cap"></i> <span data-key="tutorial">تعليمي</span>
+                </button>
+                <button class="nav-btn btn-goals" onclick="scrollToId('goals-sec')">
+                    <i class="fas fa-star"></i> <span data-key="goals">أهدافنا</span>
+                </button>
+                <button class="nav-btn btn-about" onclick="scrollToId('about-sec')">
+                    <i class="fas fa-info-circle"></i> <span data-key="about">من نحن</span>
+                </button>
+                <button class="nav-btn btn-za">
+                 <a href="Zamard.html" data-key="Z_ai">  💎 زمرد  </a>
+                </button>
+            </nav>
+            <div class="flex justify-end">
+                 <button class="nav-btn btn-log" id="1 password"> <a href="page password.html" data-key="login"> تسجيل الدخول 🚪</a> </button>
+            </div>
+        </div>
+    </header>
+    <main class="container mx-auto px-6 py-12">
+        <div id="page-home">
+            <section class="hero-section mb-20 flex flex-col md:flex-row items-center gap-12">
+                <div class="md:w-3/5 space-y-8">
+                    <h1 class="text-4xl md:text-7xl font-black leading-tight" id="main-title">لغة الضاد</h1>
+                    <p class="text-lg md:text-xl opacity-80 leading-relaxed max-w-xl" id="main-desc">اكتشف روعة اللغة العربية من خلال تجربة تفاعلية تجمع بين عراقة الماضي وحداثةالمستقبل.</p>
+                </div>
+                <div class="md:w-2/5 flex justify-center">
+                    <!-- أيقونة الريشة العائمة بحركة انسيابية -->
+                    <i class="fas fa-feather-pointed text-[180px] text-indigo-500 feather-anim"></i>
+                </div>
+            </section>
+            <section id="goals-sec" class="mb-24 pt-10">
+                <h2 class="text-4xl font-black text-center mb-16" data-key="goals_title">أهدافنا</h2>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                    <div class="glass-card text-center">
+                        <div class="w-16 h-16 bg-indigo-500/10 text-indigo-500 rounded-2xl flex items-center justify-center mx-auto mb-6 text-2xl"><i class="fas fa-brain"></i></div>
+                        <h3 class="text-xl font-bold mb-3" data-key="card1_t">تعليم ذكي</h3>
+                        <p class="text-sm opacity-70 leading-relaxed" data-key="card1_d">استخدام تقنيات الذكاء الاصطناعي لمساعدتكم و الاجابة على اسئلتكم</p>
+                    </div>
+                    <div class="glass-card text-center">
+                        <div class="w-16 h-16 bg-emerald-500/10 text-emerald-500 rounded-2xl flex items-center justify-center mx-auto mb-6 text-2xl"><i class="fas fa-gamepad"></i></div>
+                        <h3 class="text-xl font-bold mb-3" data-key="card2_t">تفاعل كامل</h3>
+                        <p class="text-sm opacity-70 leading-relaxed" data-key="card2_d">ألعاب وتمارين تفاعلية لتبسيط تعلم اساسيات اللغة العربية</p>
+                    </div>
+                    <div class="glass-card text-center">
+                        <div class="w-16 h-16 bg-rose-500/10 text-rose-500 rounded-2xl flex items-center justify-center mx-auto mb-6 text-2xl"><i class="fas fa-user-shield"></i></div>
+                        <h3 class="text-xl font-bold mb-3" data-key="card3_t">بيئة تعليمية</h3>
+                        <p class="text-sm opacity-70 leading-relaxed" data-key="card3_d">توفير مساحة تعليمية تناسب احتياجات المتعلم</p>
+                    </div>
+                    <div class="glass-card text-center">
+                        <div class="w-16 h-16 bg-amber-500/10 text-amber-500 rounded-2xl flex items-center justify-center mx-auto mb-6 text-2xl"><i class="fas fa-mosque"></i></div>
+                        <h3 class="text-xl font-bold mb-3" data-key="card4_t">هوية عربية</h3>
+                        <p class="text-sm opacity-70 leading-relaxed" data-key="card4_d">تعلم الكتابة و القراءة العربية بشكل صحيح و ممتع</p>
+                    </div>
+                </div>
+            </section>
+            <section id="about-sec" class="mb-24 pt-10">
+                <div class="glass-card max-w-4xl mx-auto text-center py-16 px-10 relative overflow-hidden">
+                    <div class="absolute -top-10 -right-10 w-40 h-40 bg-indigo-500/5 rounded-full"></div>
+                    <h2 class="text-4xl font-black mb-8" data-key="about_title">من نحن؟</h2>
+                    <p class="text-xl opacity-70 leading-relaxed mb-10" data-key="about_desc">
+                  Arabic-Pluto منصة تعليمية تسعى لتعليم اللغة العربية و لغة القران الكريم بشكل بسيط و سهل  يخلو من التعقيد و الصعوبة 
+                    </p>
+
+                     <!--الشريط السفلى الاخضر -->
+                <div class="ticker-wrap">
+                <div class="ticker-move" data-key="news_ticker">
+            أهلا بك في منصة Arabic-Pluto استعد لخوض تجربة لا تنسى💖😊💖🥰
+                </div>
+                </div>
+                </section>
+        </div>
+      <!-- --- صفحة تعليمي --- -->
+        <div id="page-tutorial" class="hidden-page py-20 text-center">
+            <div class="max-w-3xl mx-auto space-y-10">
+                <div class="text-7xl text-indigo-500 mb-6 drop-shadow-lg"><i class="fas fa-book-open-reader"></i></div>
+                <h2 class="text-5xl font-black" data-key="tut_welcome">مرحباً بك في عالم اللغة العربية</h2>
+                <p class="text-2xl opacity-60" data-key="tut_desc">هنا تبدأ رحلتك الحقيقية اختر المستوى الذي ترغب في استكشافه اليوم🌟</p>
+               <main class="content-wrapper max-w-6xl mx-auto px-6 pt-32 pb-20 text-center">
+               <div class="grid grid-cols-1 md:grid-cols-3 gap-8 px-4">
+            
+            <!-- المستوى المبتدئ -->
+            <div class="level-card card-green p-8 group float-animation" style="animation-delay: 0s;">
+                <div class="w-24 h-24 bg-green-100 rounded-3xl flex items-center justify-center text-5xl mb-6 mx-auto group-hover:bg-green-500 group-hover:text-white transition-all transform group-hover:rotate-12">
+                    🌱
+                </div>
+                <h3 class="text-2xl font-black text-slate-800 mb-2" data-key="L_1h">مستوى مبتدئ</h3>
+                <p class="text-slate-500 text-sm mb-8 font-medium"data-key="L_1p">هيا نتعلم الحروف والكلمات بطريقة شيقة</p>
+                <button class="w-full py-4 bg-green-500 text-white rounded-2xl font-black text-lg shadow-lg shadow-green-100 hover:shadow-green-300 active:scale-95 transition-all">
+                    <a href="Level_1.html" data-key="L_1a">  ابدأ المغامرة </a>
+                </button>
+            </div>
+
+            <!-- المستوى المتوسط -->
+            <div class="level-card card-blue p-8 group float-animation" style="animation-delay: 0.5s;">
+                <div class="w-24 h-24 bg-blue-100 rounded-3xl flex items-center justify-center text-5xl mb-6 mx-auto group-hover:bg-blue-500 group-hover:text-white transition-all transform group-hover:-rotate-12">
+                    🚀
+                </div>
+                <h3 class="text-2xl font-black text-slate-800 mb-2" data-key="L_2h">مستوى متوسط</h3>
+                <p class="text-slate-500 text-sm mb-8 font-medium" data-key="L_2p">سنتعلم كيف نكون جملاً رائعة ونقرأ القصص</p>
+                <button class="w-full py-4 bg-blue-500 text-white rounded-2xl font-black text-lg shadow-lg shadow-blue-100 hover:shadow-blue-300 active:scale-95 transition-all">
+                      <a href="Level_2.html" data-key="L_2a">  انطلق الآن </a>
+                </button>
+            </div>
+
+            <!-- المستوى المتقدم -->
+            <div class="level-card card-amber p-8 group float-animation" style="animation-delay: 1s;">
+                <div class="w-24 h-24 bg-amber-100 rounded-3xl flex items-center justify-center text-5xl mb-6 mx-auto group-hover:bg-amber-500 group-hover:text-white transition-all transform group-hover:scale-110">
+                    👑
+                </div>
+                <h3 class="text-2xl font-black text-slate-800 mb-2" data-key="L_3h">مستوى متقدم</h3>
+                <p class="text-slate-500 text-sm mb-8 font-medium" data-key="L_3p">لنتعلم قواعد اللغة العربية و نكتب أجمل المواضيع</p>
+                <button class="w-full py-4 bg-amber-500 text-white rounded-2xl font-black text-lg shadow-lg shadow-amber-100 hover:shadow-amber-300 active:scale-95 transition-all">
+                    <a href="Level_3.html" data-key="L_3a">  كن بطلا </a>
+                </button>
+            </div>
+        </div>
+                <button onclick="showPage('home')" class="text-indigo-500 font-bold hover:underline block mx-auto mt-12 text-lg">
+                    <i class="fas fa-arrow-right mx-2"></i> <span data-key="back_home">العودة للرئيسية</span>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    
+    <!-- أزرار التنقل العائمة -->
+    <div class="scroll-controls">
+        <button id="scroll-up" class="scroll-btn" onclick="scrollToTop()" title="للأعلى">
+            <i class="fas fa-chevron-up"></i>
+        </button>
+        <button id="scroll-down" class="scroll-btn" onclick="scrollToBottom()" title="للأسفل">
+            <i class="fas fa-chevron-down"></i>
+        </button>
+    </div>  
+</body>
+</html>

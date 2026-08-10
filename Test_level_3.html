@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="sarah Fallaha">
+    <title>اختبار المستوى الثالث</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Cairo', sans-serif; background: radial-gradient(circle at top right, #1e1b4b, #0f172a, #020617); background-attachment: fixed; min-height: 100vh; }
+        .glass { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37); }
+        .card-perspective { perspective: 1000px; }
+        .card-inner { transform-style: preserve-3d; transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1); }
+        .flipped { transform: rotateY(180deg); }
+        .matched { transform: rotateY(180deg) scale(0.95); opacity: 0.7; border: 2px solid #fbbf24; }
+        .backface-hidden { backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        .card-hover:hover { transform: translateY(-4px); transition: 0.3s; }
+        .btn-disabled { opacity: 0.5; cursor: not-allowed; filter: grayscale(1); }
+
+        .glow-blue { box-shadow: 0 0 25px -5px rgba(59, 130, 246, 0.4), 0 0 15px -5px rgba(59, 130, 246, 0.2); }
+        .glow-emerald { box-shadow: 0 0 25px -5px rgba(16, 185, 129, 0.4), 0 0 15px -5px rgba(16, 185, 129, 0.2); }
+        .glow-purple { box-shadow: 0 0 25px -5px rgba(168, 85, 247, 0.4), 0 0 15px -5px rgba(168, 85, 247, 0.2); }
+        .glow-amber { box-shadow: 0 0 25px -5px rgba(245, 158, 11, 0.4), 0 0 15px -5px rgba(245, 158, 11, 0.2); }
+    </style>
+</head>
+<body class="p-4 flex flex-col items-center text-white">
+
+    <header class="text-center mb-8 w-full max-w-6xl">
+        <h1 class="text-4xl md:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-200 to-amber-500 mb-6 drop-shadow-lg">مغامرة النحو 🎓</h1>
+        <div class="glass flex justify-between items-center p-4 px-8 rounded-3xl shadow-2xl">
+            <span class="text-2xl font-bold text-amber-400">المستوى: محترف</span>
+            <p>لا تنسى النظر الى اسفل الصفحة 😎</p>
+            <div id="lives" class="flex gap-2 text-xl px-6 bg-black/40 rounded-xl py-2 items-center shadow-inner" dir="ltr">
+                <span id="heart1" class="heart text-rose-500 transition-all duration-300">❤️</span>
+                <span id="heart2" class="heart text-rose-500 transition-all duration-300">❤️</span>
+                <span id="heart3" class="heart text-rose-500 transition-all duration-300">❤️</span>
+            </div>
+        </div>
+        <div id="warning-box" class="mt-4 p-4 bg-rose-900/50 rounded-xl border border-rose-500/50 hidden animate-pulse font-bold text-rose-200">
+            ⚠️ لقد خسرت قلوبك الثلاثة! جاري إعادة اللعبة...
+        </div>
+    </header>
+
+    <div id="game-grid" class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-7 lg:grid-cols-8 gap-2 w-full max-w-7xl mx-auto mb-8"></div>
+
+    <div id="win-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/80 backdrop-blur-xl p-4">
+        <div class="glass p-10 rounded-3xl text-center shadow-2xl max-w-sm w-full animate-in zoom-in duration-500">
+            <div class="text-8xl mb-6">🏆</div>
+            <h2 class="text-4xl font-black mb-2 text-white">أحسنت يا بطل!</h2>
+            <p id="win-text" class="mb-8 text-slate-300">لقد أتقنت القواعد النحوية بكل براعة.</p>
+           
+            <button onclick="initGame()" class="w-full bg-gradient-to-r from-amber-500 to-yellow-600 text-white font-bold py-4 rounded-2xl shadow-lg hover:scale-105 transition-all mb-4">العب مجدداً</button>
+           
+            <div id="exam-container">
+                <button id="exam-btn" onclick="checkExamUnlock()" disabled class="w-full bg-emerald-600 text-white font-bold py-4 rounded-2xl shadow-lg transition-all btn-disabled">
+                    الانتقال الى الامتحان
+                </button>
+                <p id="exam-warning" class="mt-2 text-rose-400 text-sm font-bold animate-pulse">يجب إكمال جميع البطاقات أولاً! للانتقال الى الامتحان</p>
+            </div>
+        </div>
+    </div>
+
+    <section class="w-full max-w-7xl mx-auto mt-12 mb-12">
+        <div class="text-center mb-8">
+            <h2 class="text-3xl font-black text-amber-300 flex items-center justify-center gap-2">
+                <span>📖</span> دليل القواعد النحوية
+            </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="bg-slate-900/80 backdrop-blur-md rounded-2xl p-6 border border-blue-500/30 glow-blue hover:border-blue-400 transition-all duration-300 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-4 border-b border-blue-500/20 pb-4">
+                        <div class="flex items-center gap-3">
+                            <span class="w-3 h-3 rounded-full bg-blue-500 animate-pulse"></span>
+                            <h3 class="text-xl font-bold text-blue-400">حروف الجر</h3>
+                        </div>
+                        <span class="text-xs bg-blue-500/10 text-blue-300 px-3 py-1 rounded-md border border-blue-500/20">تجرّ الأسماء</span>
+                    </div>
+                    <p class="text-slate-400 text-sm mb-6 leading-relaxed">
+                        تدخل على الأسماء فقط فتجرّها بالكسرة أو بالعلامات الفرعية الأخرى.
+                    </p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="bg-slate-800/50 border border-blue-500/10 rounded-xl p-3 text-center hover:bg-blue-950/30 transition-all">
+                            <span class="text-xl font-extrabold text-blue-100 block">مِنْ</span>
+                            <span class="text-[10px] text-blue-400/70 mt-1 block">الابتداء</span>
+                        </div>
+                        <div class="bg-slate-800/50 border border-blue-500/10 rounded-xl p-3 text-center hover:bg-blue-950/30 transition-all">
+                            <span class="text-xl font-extrabold text-blue-100 block">إلَى</span>
+                            <span class="text-[10px] text-blue-400/70 mt-1 block">الانتهاء</span>
+                        </div>
+                        <div class="bg-slate-800/50 border border-blue-500/10 rounded-xl p-3 text-center hover:bg-blue-950/30 transition-all">
+                            <span class="text-xl font-extrabold text-blue-100 block">عَنْ</span>
+                            <span class="text-[10px] text-blue-400/70 mt-1 block">المجاوزة</span>
+                        </div>
+                        <div class="bg-slate-800/50 border border-blue-500/10 rounded-xl p-3 text-center hover:bg-blue-950/30 transition-all">
+                            <span class="text-xl font-extrabold text-blue-100 block">عَلَى</span>
+                            <span class="text-[10px] text-blue-400/70 mt-1 block">الاستعلاء</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-6 pt-4 border-t border-slate-800 text-xs text-slate-500">
+                    مثال: ذهبتُ <strong class="text-blue-400">إلى</strong> المدرسةِ.
+                </div>
+            </div>
+
+            <div class="bg-slate-900/80 backdrop-blur-md rounded-2xl p-6 border border-emerald-500/30 glow-emerald hover:border-emerald-400 transition-all duration-300 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-4 border-b border-emerald-500/20 pb-4">
+                        <div class="flex items-center gap-3">
+                            <span class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></span>
+                            <h3 class="text-xl font-bold text-emerald-400">حروف العطف</h3>
+                        </div>
+                        <span class="text-xs bg-emerald-500/10 text-emerald-300 px-3 py-1 rounded-md border border-emerald-500/20">تتبع الإعراب</span>
+                    </div>
+                    <p class="text-slate-400 text-sm mb-6 leading-relaxed">
+                        تجمع بين الكلمات وتجعل المعطوف يتبع المعطوف عليه في الإعراب.
+                    </p>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div class="bg-slate-800/50 border border-emerald-500/10 rounded-xl p-2.5 text-center hover:bg-emerald-950/30 transition-all">
+                            <span class="text-lg font-extrabold text-emerald-100 block">وَ</span>
+                            <span class="text-[9px] text-emerald-400/70 mt-1 block">الجمع</span>
+                        </div>
+                        <div class="bg-slate-800/50 border border-emerald-500/10 rounded-xl p-2.5 text-center hover:bg-emerald-950/30 transition-all">
+                            <span class="text-lg font-extrabold text-emerald-100 block">فَـ</span>
+                            <span class="text-[9px] text-emerald-400/70 mt-1 block">التعقيب</span>
+                        </div>
+                        <div class="bg-slate-800/50 border border-emerald-500/10 rounded-xl p-2.5 text-center hover:bg-emerald-950/30 transition-all">
+                            <span class="text-lg font-extrabold text-emerald-100 block">ثُمَّ</span>
+                            <span class="text-[9px] text-emerald-400/70 mt-1 block">التراخي</span>
+                        </div>
+                        <div class="bg-slate-800/50 border border-emerald-500/10 rounded-xl p-2.5 text-center hover:bg-emerald-950/30 transition-all">
+                            <span class="text-lg font-extrabold text-emerald-100 block">أَوْ</span>
+                            <span class="text-[9px] text-emerald-400/70 mt-1 block">التخيير</span>
+                        </div>
+                        <div class="bg-slate-800/50 border border-emerald-500/10 rounded-xl p-2.5 text-center hover:bg-emerald-950/30 transition-all">
+                            <span class="text-lg font-extrabold text-emerald-100 block">أَمْ</span>
+                            <span class="text-[9px] text-emerald-400/70 mt-1 block">التعيين</span>
+                        </div>
+                        <div class="bg-slate-800/50 border border-emerald-500/10 rounded-xl p-2.5 text-center hover:bg-emerald-950/30 transition-all">
+                            <span class="text-lg font-extrabold text-emerald-100 block">بَلْ</span>
+                            <span class="text-[9px] text-emerald-400/70 mt-1 block">الإضراب</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-6 pt-4 border-t border-slate-800 text-xs text-slate-500">
+                    مثال: حضرَ محمدٌ <strong class="text-emerald-400">ثُمَّ</strong> عليٌّ.
+                </div>
+            </div>
+
+            <div class="bg-slate-900/80 backdrop-blur-md rounded-2xl p-6 border border-purple-500/30 glow-purple hover:border-purple-400 transition-all duration-300 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-4 border-b border-purple-500/20 pb-4">
+                        <div class="flex items-center gap-3">
+                            <span class="w-3 h-3 rounded-full bg-purple-500 animate-pulse"></span>
+                            <h3 class="text-xl font-bold text-purple-400">حروف النصب</h3>
+                        </div>
+                        <span class="text-xs bg-purple-500/10 text-purple-300 px-3 py-1 rounded-md border border-purple-500/20">تنصب المضارع</span>
+                    </div>
+                    <p class="text-slate-400 text-sm mb-6 leading-relaxed">
+                        تدخل على الفعل المضارع فتنصبه بالفتحة الظاهرة أو المقدرة.
+                    </p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="bg-slate-800/50 border border-purple-500/10 rounded-xl p-3 text-center hover:bg-purple-950/30 transition-all">
+                            <span class="text-xl font-extrabold text-purple-100 block">أَنْ</span>
+                            <span class="text-[10px] text-purple-400/70 mt-1 block">المصدرية</span>
+                        </div>
+                        <div class="bg-slate-800/50 border border-purple-500/10 rounded-xl p-3 text-center hover:bg-purple-950/30 transition-all">
+                            <span class="text-xl font-extrabold text-purple-100 block">لَنْ</span>
+                            <span class="text-[10px] text-purple-400/70 mt-1 block">النفي</span>
+                        </div>
+                        <div class="bg-slate-800/50 border border-purple-500/10 rounded-xl p-3 text-center hover:bg-purple-950/30 transition-all">
+                            <span class="text-xl font-extrabold text-purple-100 block">كَيْ</span>
+                            <span class="text-[10px] text-purple-400/70 mt-1 block">التعليل</span>
+                        </div>
+                        <div class="bg-slate-800/50 border border-purple-500/10 rounded-xl p-3 text-center hover:bg-purple-950/30 transition-all">
+                            <span class="text-xl font-extrabold text-purple-100 block">حَتَّى</span>
+                            <span class="text-[10px] text-purple-400/70 mt-1 block">الغاية</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-6 pt-4 border-t border-slate-800 text-xs text-slate-500">
+                    مثال: يجب أن <strong class="text-purple-400">تدرسَ</strong> لتنجحَ.
+                </div>
+            </div>
+
+            <div class="bg-slate-900/80 backdrop-blur-md rounded-2xl p-6 border border-amber-500/30 glow-amber hover:border-amber-400 transition-all duration-300 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-4 border-b border-amber-500/20 pb-4">
+                        <div class="flex items-center gap-3">
+                            <span class="w-3 h-3 rounded-full bg-amber-500 animate-pulse"></span>
+                            <h3 class="text-xl font-bold text-amber-400">حروف الجزم</h3>
+                        </div>
+                        <span class="text-xs bg-amber-500/10 text-amber-300 px-3 py-1 rounded-md border border-amber-500/20">تجزم المضارع</span>
+                    </div>
+                    <p class="text-slate-400 text-sm mb-6 leading-relaxed">
+                        تجزم الفعل المضارع بالسكون أو بحذف حرف العلة.
+                    </p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="bg-slate-800/50 border border-amber-500/10 rounded-xl p-3 text-center hover:bg-amber-950/30 transition-all">
+                            <span class="text-xl font-extrabold text-amber-100 block">لَمْ</span>
+                            <span class="text-[10px] text-amber-400/70 mt-1 block">النفي والقلب</span>
+                        </div>
+                        <div class="bg-slate-800/50 border border-amber-500/10 rounded-xl p-3 text-center hover:bg-amber-950/30 transition-all">
+                            <span class="text-xl font-extrabold text-amber-100 block">لَمَّا</span>
+                            <span class="text-[10px] text-amber-400/70 mt-1 block">نفي مستمر</span>
+                        </div>
+                        <div class="bg-slate-800/50 border border-amber-500/10 rounded-xl p-3 text-center hover:bg-amber-950/30 transition-all">
+                            <span class="text-xl font-extrabold text-amber-100 block">لام الأمر</span>
+                            <span class="text-[10px] text-amber-400/70 mt-1 block">للطلب</span>
+                        </div>
+                        <div class="bg-slate-800/50 border border-amber-500/10 rounded-xl p-3 text-center hover:bg-amber-950/30 transition-all">
+                            <span class="text-xl font-extrabold text-amber-100 block">لا الناهية</span>
+                            <span class="text-[10px] text-amber-400/70 mt-1 block">للكف</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-6 pt-4 border-t border-slate-800 text-xs text-slate-500">
+                    مثال: <strong class="text-amber-400">لا ترفعْ</strong> صوتك.
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        const grammarData = [
+            { id: 1, term: 'اسم', example: 'محمد' }, { id: 2, term: 'فعل', example: 'يذهب' },
+            { id: 3, term: 'حرف', example: 'في' }, { id: 4, term: 'فعل ماضٍ', example: 'كتب' },
+            { id: 5, term: 'فعل مضارع', example: 'يكتب' }, { id: 6, term: 'فعل أمر', example: 'اكتب' },
+            { id: 7, term: 'حرف جر*', example: 'من*' }, { id: 8, term: 'حرف جر', example: 'إلى' },
+            { id: 9, term: 'حرف عطف*', example: 'و*' }, { id: 10, term: 'حرف عطف', example: 'ف' },
+            { id: 11, term: 'حرف نصب*', example: 'أن*' }, { id: 12, term: 'حرف نصب', example: 'لن' },
+            { id: 13, term: 'حرف جزم*', example: 'لما*' }, { id: 14, term: 'حرف جزم', example: 'لم' }
+        ];
+
+        let flippedCards = [], lockBoard = false, mistakes = 0, matchesFound = 0, isFirstRun = true;
+        const totalPairs = 14;
+
+        function createCard(id, content) {
+            const card = document.createElement('div');
+            card.className = 'card-perspective aspect-[3/4] cursor-pointer card-hover';
+            card.innerHTML = `
+                <div class="card-inner relative w-full h-full" data-id="${id}">
+                    <div class="absolute w-full h-full bg-gradient-to-br from-indigo-800 to-indigo-900 rounded-xl flex items-center justify-center backface-hidden shadow-xl border border-indigo-500/30">✨🦖</div>
+                    <div class="absolute w-full h-full bg-white/90 rounded-xl flex items-center justify-center backface-hidden rotate-y-180 shadow-2xl text-indigo-950 text-sm md:text-base font-bold border-2 border-white p-2 text-center">
+                        ${content}
+                    </div>
+                </div>
+            `;
+            card.addEventListener('click', () => flipCard(card.querySelector('.card-inner')));
+            return card;
+        }
+
+        function flipCard(inner) {
+            if (lockBoard || inner.classList.contains('flipped') || inner.classList.contains('matched')) return;
+            inner.classList.add('flipped');
+            flippedCards.push(inner);
+            if (flippedCards.length === 2) checkMatch();
+        }
+
+        function checkMatch() {
+            lockBoard = true;
+            const [c1, c2] = flippedCards;
+            if (c1.dataset.id === c2.dataset.id) {
+                confetti({ particleCount: 30, spread: 30, origin: { y: 0.7 } });
+                c1.classList.add('matched');
+                c2.classList.add('matched');
+                flippedCards = [];
+                lockBoard = false;
+                matchesFound++;
+                if (matchesFound === totalPairs) handleWin();
+            } else {
+                mistakes++;
+                updateLives();
+                if (mistakes >= 3) {
+                    revealAllAndRestart();
+                } else {
+                    setTimeout(() => {
+                        c1.classList.remove('flipped');
+                        c2.classList.remove('flipped');
+                        flippedCards = [];
+                        lockBoard = false;
+                    }, 1000);
+                }
+            }
+        }
+
+        function updateLives() {
+            const hearts = [document.getElementById('heart3'), document.getElementById('heart2'), document.getElementById('heart1')];
+            if (mistakes <= 3) {
+                hearts[mistakes - 1].style.opacity = '0.1';
+                hearts[mistakes - 1].style.transform = 'scale(0.5)';
+            }
+        }
+
+        function revealAllAndRestart() {
+            document.getElementById('warning-box').classList.remove('hidden');
+            document.querySelectorAll('.card-inner').forEach(c => c.classList.add('flipped'));
+            setTimeout(() => {
+                document.getElementById('warning-box').classList.add('hidden');
+                initGame();
+            }, 3000);
+        }
+
+        function handleWin() {
+            const btn = document.getElementById('exam-btn');
+            btn.disabled = false;
+            btn.classList.remove('btn-disabled');
+            document.getElementById('exam-warning').classList.add('hidden');
+            document.getElementById('win-modal').classList.remove('hidden');
+        }
+
+        function checkExamUnlock() {
+            window.location.href = "Exam_Pluto.html";
+        }
+
+        function initGame() {
+            document.getElementById('win-modal').classList.add('hidden');
+            document.getElementById('warning-box').classList.add('hidden');
+           
+            const btn = document.getElementById('exam-btn');
+            btn.disabled = true;
+            btn.classList.add('btn-disabled');
+            document.getElementById('exam-warning').classList.remove('hidden');
+
+            matchesFound = 0;
+            mistakes = 0;
+            document.querySelectorAll('.heart').forEach(h => {
+                h.style.opacity = '1';
+                h.style.transform = 'scale(1)';
+            });
+            const grid = document.getElementById('game-grid');
+            grid.innerHTML = '';
+            const deck = [...grammarData.map(i => ({id: i.id, content: i.term})), ...grammarData.map(i => ({id: i.id, content: i.example}))].sort(() => Math.random() - 0.5);
+            deck.forEach(item => grid.appendChild(createCard(item.id, item.content)));
+           
+            lockBoard = true;
+            const cards = document.querySelectorAll('.card-inner');
+            cards.forEach(c => c.classList.add('flipped'));
+
+            const revealTime = isFirstRun ? 5000 : 2000;
+           
+            setTimeout(() => {
+                cards.forEach(c => c.classList.remove('flipped'));
+                lockBoard = false;
+            }, revealTime);
+
+            isFirstRun = false;
+        }
+
+        window.onload = initGame;
+    </script>
+</body>
+</html>

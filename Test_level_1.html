@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="sarah Fallaha">
+    <title>اختبار المستوى الأول</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Cairo', sans-serif; background: linear-gradient(135deg, #43ffc0, #01f5b4); min-height: 100vh; }
+        .glass { background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.2); }
+        .perspective { perspective: 1000px; }
+        .preserve-3d { transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+        .flipped { transform: rotateY(180deg); }
+        .matched { transform: rotateY(180deg); opacity: 0.5; border: 3px solid #34d399; }
+        .backface-hidden { backface-visibility: hidden; }
+        .card-shadow { box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3); }
+    </style>
+</head>
+<body class="p-4 flex flex-col items-center">
+
+    <div id="win-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/60 backdrop-blur-md p-4">
+        <div class="glass p-8 rounded-3xl text-center text-white shadow-2xl max-w-sm w-full animate-bounce">
+            <div class="text-6xl mb-4">🏆</div>
+            <h2 class="text-3xl font-black mb-4">أحسنت يا بطل!</h2>
+            <p class="mb-8">لقد أنهيت التحدي بنجاح</p>
+            <button onclick="initGame()" class="w-full bg-white text-green-700 font-bold py-4 rounded-2xl shadow-lg hover:scale-105 transition-transform">العب مجدداً</button>
+        </div>
+    </div>
+
+    <header class="text-center mb-6 w-full max-w-4xl">
+        <h1 class="text-3xl font-black text-white mb-4 drop-shadow-lg">مغامرة حروف اللغة العربية هيا لنبدأ🤓✨ </h1>
+        <div class="glass flex flex-wrap gap-4 justify-center items-center p-4 rounded-3xl text-white">
+            <select id="level-select" class="px-4 py-2 rounded-xl font-bold bg-green-900/50 border border-green-500" onchange="initGame()">
+                <option value="4">مبتدئ</option>
+                <option value="14">متوسط</option>
+                <option value="28">محترف</option>
+            </select>
+            <div id="lives" class="flex gap-1 text-xl px-4" dir="ltr">
+                ❤️ ❤️ ❤️
+            </div>
+        </div>
+    </header>
+
+    <div id="game-grid" class="grid gap-2 w-full max-w-4xl mx-auto"></div>
+
+    <script>
+        const allPairs = [
+            { id: 1, char: 'أ', icon: '🐇' }, { id: 2, char: 'ب', icon: '🐄' }, { id: 3, char: 'ت', icon: '🍏' },
+            { id: 4, char: 'ث', icon: '🦊' }, { id: 5, char: 'ج', icon: '🐪' }, { id: 6, char: 'ح', icon: '🐎' },
+            { id: 7, char: 'خ', icon: '🐑' }, { id: 8, char: 'د', icon: '🐻' }, { id: 9, char: 'ذ', icon: '🐺' },
+            { id: 10, char: 'ر', icon: '🦝' }, { id: 11, char: 'ز', icon: '🦒' }, { id: 12, char: 'س', icon: '🐟' },
+            { id: 13, char: 'ش', icon: '🌞' }, { id: 14, char: 'ص', icon: '🚀' }, { id: 15, char: 'ض', icon: '👮‍♂️' },
+            { id: 16, char: 'ط', icon: '🦚' }, { id: 17, char: 'ظ', icon: '🦨' }, { id: 18, char: 'ع', icon: '🕷️' },
+            { id: 19, char: 'غ', icon: '🦍' }, { id: 20, char: 'ف', icon: '🐘' }, { id: 21, char: 'ق', icon: '🌙' },
+            { id: 22, char: 'ك', icon: '🐕' }, { id: 23, char: 'ل', icon: '🍋' }, { id: 24, char: 'م', icon: '🍌' },
+            { id: 25, char: 'ن', icon: '🐜' }, { id: 26, char: 'هـ', icon: '🎁' }, { id: 27, char: 'و', icon: '🌹' },
+            { id: 28, char: 'ي', icon: '✋' }
+        ];
+
+        let flippedCards = [], lockBoard = false, mistakes = 0, matchesFound = 0, totalPairs = 0;
+
+        function createCard(id, content) {
+            const card = document.createElement('div');
+            card.className = 'perspective aspect-square cursor-pointer';
+            card.innerHTML = `
+                <div class="preserve-3d relative w-full h-full card-inner" data-id="${id}">
+                    <div class="absolute w-full h-full bg-emerald-600 rounded-2xl flex items-center justify-center text-white text-3xl font-bold backface-hidden card-shadow">؟</div>
+                    <div class="absolute w-full h-full bg-white rounded-2xl flex items-center justify-center backface-hidden rotate-y-180 card-shadow text-4xl">
+                        ${content}
+                    </div>
+                </div>
+            `;
+            card.addEventListener('click', () => flipCard(card.querySelector('.card-inner'), content));
+            return card;
+        }
+
+        function flipCard(inner, content) {
+            if (lockBoard || inner.classList.contains('flipped') || inner.classList.contains('matched')) return;
+            inner.classList.add('flipped');
+            flippedCards.push(inner);
+            if (flippedCards.length === 2) checkMatch();
+        }
+
+        function checkMatch() {
+            lockBoard = true;
+            const [c1, c2] = flippedCards;
+            if (c1.dataset.id === c2.dataset.id) {
+                confetti({ particleCount: 50, colors: ['#ffffff', '#10b981'] });
+                c1.classList.add('matched'); c2.classList.add('matched');
+                flippedCards = []; lockBoard = false;
+                matchesFound++;
+                if (matchesFound === totalPairs) {
+                    setTimeout(() => document.getElementById('win-modal').classList.remove('hidden'), 500);
+                }
+            } else {
+                mistakes++;
+                updateLives();
+                if (mistakes >= 3) { revealAll(); }
+                else { setTimeout(() => { c1.classList.remove('flipped'); c2.classList.remove('flipped'); flippedCards = []; lockBoard = false; }, 1000); }
+            }
+        }
+
+        function updateLives() {
+            const livesEl = document.getElementById('lives');
+            livesEl.innerHTML = '❤️ '.repeat(Math.max(0, 3 - mistakes));
+        }
+
+        function revealAll() {
+            document.querySelectorAll('.card-inner:not(.matched)').forEach(c => c.classList.add('flipped'));
+            setTimeout(() => {
+                document.querySelectorAll('.card-inner:not(.matched)').forEach(c => c.classList.remove('flipped'));
+                mistakes = 0; updateLives(); flippedCards = []; lockBoard = false;
+            }, 3000);
+        }
+
+        function initGame() {
+            document.getElementById('win-modal').classList.add('hidden');
+            totalPairs = parseInt(document.getElementById('level-select').value);
+            matchesFound = 0; mistakes = 0; updateLives();
+            const grid = document.getElementById('game-grid');
+           
+            // حساب عدد الأعمدة ديناميكياً بناءً على عدد البطاقات
+            const columns = Math.ceil(Math.sqrt(totalPairs * 2));
+            grid.className = `grid gap-2 w-full max-w-4xl grid-cols-${columns}`;
+            grid.innerHTML = '';
+           
+            const selected = allPairs.slice(0, totalPairs);
+            const deck = [...selected.map(i => ({id: i.id, content: i.char})),
+                          ...selected.map(i => ({id: i.id, content: i.icon}))].sort(() => Math.random() - 0.5);
+           
+            deck.forEach(item => grid.appendChild(createCard(item.id, item.content)));
+            lockBoard = false;
+        }
+        window.onload = initGame;
+    </script>
+</body>
+</html>
